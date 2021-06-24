@@ -2,5 +2,5 @@
 This wiki offers documentation about Iron.
 
 ## Summary
-- [Create a constraint](Constraint-Creation.md)
-- [Usage](Constraint-Usage.md)
+- [Create a constraint](Constraint-Creation)
+- [Usage](Constraint-Usage)

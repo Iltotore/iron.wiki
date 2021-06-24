@@ -22,7 +22,7 @@ type >[A, V] = A ==> Greater[V]
 inline def log(x: Double > 0d): Double = Math.log(x)
 ```
 
-Note: You need to have a suitable [constraint behaviour](Constraint-Creation.md#behaviour) in the implicit scope.
+Note: You need to have a suitable [constraint behaviour](Constraint-Creation#behaviour) in the implicit scope.
 
 ## Compile time evaluation
 
