@@ -2,5 +2,9 @@
 This wiki offers documentation about Iron.
 
 ## Summary
-- [Create a constraint](Constraint-Creation)
-- [Usage](Constraint-Usage)
+- Wiki pages:
+  - [Create a constraint](Constraint-Creation)
+  - [Usage](Constraint-Usage)
+- Other:
+  - [Readme](https://github.com/Iltotore/iron)
+  - [Scaladoc](https://iltotore.github.io/iron/scaladoc)
