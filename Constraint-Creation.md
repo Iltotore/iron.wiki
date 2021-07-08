@@ -29,7 +29,26 @@ Note: Number is an alias for the union of all numerical primitives.
 We need to attach a behaviour to our dummy. A constraint behaviour is a given instance of `Constraint[A, B]` where A is
 the input type and B the dummy.
 
-Due to Dotty's nested inlines limitation, we need to create a class for constraints with parameters:
+### Without parameter
+
+For constraints without parameters, we can just use create an anonymous given:
+
+```scala
+import io.github.iltotore.numeric.Number
+import scala.compiletime.constValue
+
+trait Dummy
+
+inline given Constraint[Boolean, Dummy] with {
+  override inline def assert(value: Boolean): Boolean = value
+}
+```
+
+### With parameters
+
+If our constraint is runtime-only, you can use [the same method as above](#Without-parameter).
+
+Due to Dotty's nested inlines limitation, we need to create a class for compile-time constraints with parameters:
 
 ```scala
 import io.github.iltotore.numeric.Number
@@ -54,9 +73,9 @@ inline given[A <: Number, V <: A]: GreaterConstraint[A, V] = new GreaterConstrai
 
 You can now use your constraint:
 ```scala
-inline def log(x: Double ==> Greater[0d]): Double = Math.log(x)
+inline def log(x: Double ==> Greater[0d]): Refined[Double] = x.map(Math.log)
 ```
-Note: here, the `log` method is inline to reduce overhead (`log(x)` will desugar to `Math.log(x)`).
+Note: here, the `log` method is inline to reduce overhead (`log(x)` will desugar to `Right(x).map(Math.log)`).
 
 # Constraint aliases
 You can use Scala's type aliases to alias constraints. This can be useful for special cases or readability.
@@ -68,8 +87,8 @@ type >[A, V] = A ==> Greater[V]
 
 Usage:
 ```scala
-inline def log(x: Double > 0d): Double = Math.log(x)
+inline def log(x: Double > 0d): Refined[Double] = x.map(Math.log)
 
 //Desugars to
-inline def log(x: Double ==> Greater[0d]): Double = Math.log(x)
+inline def log(x: Double ==> Greater[0d]): Refined[Double] = x.map(Math.log)
 ```
