@@ -7,4 +7,4 @@ This wiki offers documentation about Iron.
   - [Usage](Constraint-Usage)
 - Other:
   - [Readme](https://github.com/Iltotore/iron)
-  - [Scaladoc](https://iltotore.github.io/iron/scaladoc)
+  - [Full Scaladoc](https://iltotore.github.io/iron/scaladoc)
