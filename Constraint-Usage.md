@@ -54,6 +54,16 @@ object Account {
 }
 ```
 
+Usage:
+```scala
+
+//Right(Account(...))
+val validAccount = Account.createAccount("Iltotore", "thisismymail@gmail.com", "SafePassword1")
+
+//Left(IllegalValueError("Il_totore", constraintOfUsername))
+val invalidAccount = Account.createAccount("Il_totore", "thisismymail@gmail.com", "SafePassword1")
+```
+
 ## Compile time evaluation
 
 A constraint is evaluated at compile time if the value and the behaviour is fully inline. Otherwise, the compiler will
