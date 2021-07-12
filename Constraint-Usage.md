@@ -1,5 +1,14 @@
 This page informs on how to use Iron's constraints.
 
+Note: When using Iron, you usually want to use the following imports: 
+```scala
+//You can specify constraints you want if needed but be sure to import `given` or the given instance of your constraint
+import io.github.iltotore.iron.*, constraint.{given, *}
+
+//If you have other Iron modules like numeric:
+import numeric.constraint.{given, *}
+```
+
 # Basic usage
 
 You can attach a constraint to:
