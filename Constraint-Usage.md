@@ -9,6 +9,8 @@ import io.github.iltotore.iron.*, constraint.{given, *}
 import numeric.constraint.{given, *}
 ```
 
+The following examples will assume you use these imports.
+
 # Basic usage
 
 You can attach a constraint to:
