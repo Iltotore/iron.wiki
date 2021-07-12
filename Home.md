@@ -8,3 +8,4 @@ This wiki offers documentation about Iron.
 - Other:
   - [Readme](https://github.com/Iltotore/iron)
   - [Full Scaladoc](https://iltotore.github.io/iron/scaladoc)
+  - [Official Modules](https://github.com/Iltotore/iron#Modules)
