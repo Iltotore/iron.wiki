@@ -43,7 +43,7 @@ A `Constrained[A, B]` is a `Refined[A]` ensuring that A passed (successfully or 
 
 This functional approach allows constraints to synergise efficiently with other functional libraries like Cats or ZIO.
 
-Here is an example using Iron and [Cats](https://typelevel.org/cats/) for a user account:
+Here is an example using Iron for a user account:
 ```scala
 case class Account(username: String, email: String, password: String)
 
@@ -57,11 +57,11 @@ object Account {
   //At least one upper, one lower and one number
   type Password = String ==> Match["^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])[a-zA-Z0-9]+"]
   
-  def createAccount(username: Username, email: Email, password: Password): Refined[Account] = (
-    username,
-    email,
-    password
-  ).parMap3(Account.apply) //parMapN comes from Cats. This function is useful to build an instance using Eithers.
+  def createAccount(username: Username, email: Email, password: Password): Either[IllegalValueError[String], Account] = for {
+    a <- username
+    b <- email
+    c <- password
+  } yield Account(a, b, c)
 }
 ```
 
