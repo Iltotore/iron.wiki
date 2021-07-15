@@ -9,8 +9,6 @@ import io.github.iltotore.iron.*, constraint.{given, *}
 import numeric.constraint.{given, *}
 ```
 
-The following examples will assume you use these imports.
-
 # Basic usage
 
 You can attach a constraint to:
@@ -43,8 +41,39 @@ A `Constrained[A, B]` is a `Refined[A]` ensuring that A passed (successfully or 
 
 This functional approach allows constraints to synergise efficiently with other functional libraries like Cats or ZIO.
 
-Here is an example using Iron for a user account:
+### Fail fast
+
+The fail-fast approach is useful when you __need__ the precedent step to be successful before continuing.
 ```scala
+import io.github.iltotore.iron.*, constraint.{given, *}, string.constraint.{given, *}
+
+def parse(input: String ==> Match["[0-9]"]): Either[IllegalValueError[String], Double] = input.map(_.toDouble)
+
+def inverse(x: Double \ 0d): Double \ 0d = x.map(1 / _)
+
+//input can be some user input caught via cats
+def process(input: String): Either[IllegalValueError[?], Double] = for {
+  parsed <- parse(input)
+  result <- inverse(parsed)
+} yield result
+```
+
+```scala
+process("5") //Right(0.2)
+process("0") //Left(IllegalValueError)
+process("a") //Left(IllegalValueError)
+```
+
+### Accumulative failure
+
+When you have multiple, independents, values to build a single result (Example: a form), we don't want to stop once the 
+first illegal value: we want to fail for all bad inputs, we want to accumulate them.
+
+Here is an example of error accumulation in a form
+```scala
+import io.github.iltotore.iron.*, constraint.{given, *}, string.constraint.{given, *}, catsSupport.*
+import cats.implicits.*, cats.syntax.apply.*
+
 case class Account(username: String, email: String, password: String)
 
 object Account {
@@ -57,22 +86,30 @@ object Account {
   //At least one upper, one lower and one number
   type Password = String ==> Match["^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])[a-zA-Z0-9]+"]
   
-  def createAccount(username: Username, email: Email, password: Password): Either[IllegalValueError[String], Account] = for {
-    a <- username
-    b <- email
-    c <- password
-  } yield Account(a, b, c)
+  //Input values passed by the user
+  def createAccount(username: Username, email: Email, password: Password): RefinedNec[String] = (
+    username
+    email
+    password
+  ).map3(Account)
 }
 ```
 
-Usage:
 ```scala
 
 //Right(Account(...))
-val validAccount = Account.createAccount("Iltotore", "thisismymail@gmail.com", "SafePassword1")
+Account.createAccount("Iltotore", "thisismymail@gmail.com", "SafePassword1")
 
-//Left(IllegalValueError("Il_totore", constraintOfUsername))
-val invalidAccount = Account.createAccount("Il_totore", "thisismymail@gmail.com", "SafePassword1")
+//Left(NonEmptyChain(IllegalValueError("Il_totore", constraintOfUsername)))
+Account.createAccount("Il_totore", "thisismymail@gmail.com", "SafePassword1")
+
+/* 
+ * Left(NonEmptyChain(
+ *   IllegalValueError("Il_totore", constraintOfUsername),
+ *   IllegalValueError("this_is_not_fine", constraintOfPassword)
+ * ))
+ */
+Account.createAccount("Il_totore", "thisismymail@gmail.com", "this_is_not_fine")
 ```
 
 ## Compile time evaluation
