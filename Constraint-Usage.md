@@ -88,9 +88,9 @@ object Account {
   
   //Input values passed by the user
   def createAccount(username: Username, email: Email, password: Password): RefinedNec[String] = (
-    username
-    email
-    password
+    username.validatedNec
+    email.validatedNec
+    password.validatedNec
   ).map3(Account)
 }
 ```
