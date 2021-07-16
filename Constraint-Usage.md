@@ -91,7 +91,7 @@ object Account {
     username.validatedNec
     email.validatedNec
     password.validatedNec
-  ).map3(Account)
+  ).mapN(Account)
 }
 ```
 
