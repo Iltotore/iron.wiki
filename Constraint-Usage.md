@@ -87,11 +87,11 @@ object Account {
   type Password = String ==> Match["^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])[a-zA-Z0-9]+"]
   
   //Input values passed by the user
-  def createAccount(username: Username, email: Email, password: Password): RefinedNec[String] = (
-    username.validatedNec
-    email.validatedNec
+  def createAccount(username: Username, email: Email, password: Password): RefinedNec[Account] = (
+    username.validatedNec,
+    email.validatedNec,
     password.validatedNec
-  ).mapN(Account)
+  ).mapN(Account.apply)
 }
 ```
 
