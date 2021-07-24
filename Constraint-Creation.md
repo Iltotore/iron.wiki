@@ -92,3 +92,11 @@ inline def log(x: Double > 0d): Refined[Double] = x.map(Math.log)
 //Desugars to
 inline def log(x: Double ==> Greater[0d]): Refined[Double] = x.map(Math.log)
 ```
+
+## Custom description
+You can attach a description to a custom constraint alias using the `DescribedAs[B, V]` type:
+```scala
+type Email = String ==> (Match["^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$"] DescribedAs "Value should be an email")
+```
+
+Note: you can only use string literals in DescribedAs message.

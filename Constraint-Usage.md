@@ -31,6 +31,8 @@ type >[A, V] = A ==> Greater[V]
 inline def log(x: Double > 0d): Refined[Double] = x.map(Math.log)
 ```
 
+More information on the [Constraint Creation Page](Constraint-Creation.md#Constraint-aliases)
+
 Note: You need to have a suitable [constraint behaviour](Constraint-Creation#behaviour) in the implicit scope.
 
 ## Bad value handling
@@ -81,16 +83,17 @@ object Account {
   //Here, the Match[String] constraint isn't natively implemented in Iron and is only used as example.
   
   //Type aliases are not mandatory. They can be used for readability purpose.
-  type Username = String ==> Match["^[a-zA-Z0-9]+"]
-  type Email = String ==> Match["^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$"]
+  type Username = String ==> (Match["^[a-zA-Z0-9]+"] DescribedAs "Username should be alphanumeroc")
+  type Email = String ==> (Match["^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$"] DescribedAs "Value must be an email")
   //At least one upper, one lower and one number
-  type Password = String ==> Match["^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])[a-zA-Z0-9]+"]
+  type Password = String ==> (Match["^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])[a-zA-Z0-9]+"] DescribedAs
+          "Password must contain at least an upper, a lower and a number")
   
   //Input values passed by the user
   def createAccount(username: Username, email: Email, password: Password): RefinedNec[Account] = (
-    username.validatedNec,
-    email.validatedNec,
-    password.validatedNec
+    username.toField("username").toValidatedNec,
+    email.toField("email").toValidatedNec,
+    password.toField("password").toValidatedNec
   ).mapN(Account.apply)
 }
 ```
@@ -100,16 +103,25 @@ object Account {
 //Right(Account(...))
 Account.createAccount("Iltotore", "thisismymail@gmail.com", "SafePassword1")
 
-//Left(NonEmptyChain(IllegalValueError("Il_totore", constraintOfUsername)))
+//Left(NonEmptyChain(IllegalValueError("username", "Username should be alphanumeric")))
 Account.createAccount("Il_totore", "thisismymail@gmail.com", "SafePassword1")
 
 /* 
  * Left(NonEmptyChain(
- *   IllegalValueError("Il_totore", constraintOfUsername),
- *   IllegalValueError("this_is_not_fine", constraintOfPassword)
+ *   IllegalValueError("username", "Username should be alphanumeric"),
+ *   IllegalValueError("password", "Password must contain at least an upper, a lower and a number")
  * ))
  */
 Account.createAccount("Il_totore", "thisismymail@gmail.com", "this_is_not_fine")
+```
+
+### Field-based error
+
+You can use a field name instead of the input value for your errors. This is useful when working on a form or a REST API.
+```scala
+inline def log(x: Double > 0d): Refined[Double] = x.map(Math.log)
+
+log(-1).toField("x") //IllegalValueError("x", "Value should be greater than the specified value")
 ```
 
 ## Compile time evaluation
@@ -119,7 +131,7 @@ inline as much as possible the constraint then evaluate at runtime.
 
 ## Runtime fallback
 
-The fallback behaviour can be configured using the `-Diron.fallback` argument:
+The fallback behaviour can be configured using the `-D iron.fallback` argument:
 - error: Throw a compile time error
 - warn: Warn, then fallback to runtime
 - allow (default): Silently fallback to runtime
