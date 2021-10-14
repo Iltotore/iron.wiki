@@ -73,7 +73,7 @@ inline given[A <: Number, V <: A]: GreaterConstraint[A, V] = new GreaterConstrai
 
 You can now use your constraint:
 ```scala
-inline def log(x: Double ==> Greater[0d]): Refined[Double] = x.map(Math.log)
+inline def log(x: Double / Greater[0d]): Refined[Double] = x.map(Math.log)
 ```
 Note: here, the `log` method is inline to reduce overhead (`log(x)` will desugar to `Right(x).map(Math.log)`).
 
@@ -82,7 +82,7 @@ You can use Scala's type aliases to alias constraints. This can be useful for sp
 
 Example using the `Greater` constraint:
 ```scala
-type >[A, V] = A ==> Greater[V]
+type >[A, V] = A / Greater[V]
 ```
 
 Usage:
@@ -90,13 +90,13 @@ Usage:
 inline def log(x: Double > 0d): Refined[Double] = x.map(Math.log)
 
 //Desugars to
-inline def log(x: Double ==> Greater[0d]): Refined[Double] = x.map(Math.log)
+inline def log(x: Double / Greater[0d]): Refined[Double] = x.map(Math.log)
 ```
 
 ## Custom description
 You can attach a description to a custom constraint alias using the `DescribedAs[B, V]` type:
 ```scala
-type Email = String ==> (Match["^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$"] DescribedAs "Value should be an email")
+type Email = String / (Match["^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$"] DescribedAs "Value should be an email")
 ```
 
 Note: you can only use string literals in DescribedAs message.

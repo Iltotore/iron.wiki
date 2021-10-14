@@ -17,16 +17,16 @@ You can attach a constraint to:
 - Methods (Return type)
 - Parameters
 
-using the type `Constrained[A, B]` or its alias `==>[A, B]`:
+using the type `Constrained[A, B]` or its alias `/[A, B]`:
 
 ```scala
-inline def log(x: Double ==> Greater[0d]): Refined[Double] = x.map(Math.log)
+inline def log(x: Double / Greater[0d]): Refined[Double] = x.map(Math.log)
 ```
 
 You can also use type aliases:
 
 ```scala
-type >[A, V] = A ==> Greater[V]
+type >[A, V] = A / Greater[V]
 
 inline def log(x: Double > 0d): Refined[Double] = x.map(Math.log)
 ```
@@ -49,7 +49,7 @@ The fail-fast approach is useful when you __need__ the precedent step to be succ
 ```scala
 import io.github.iltotore.iron.*, constraint.{given, *}, string.constraint.{given, *}
 
-def parse(input: String ==> Match["[0-9]"]): Either[IllegalValueError[String], Double] = input.map(_.toDouble)
+def parse(input: String / Match["[0-9]"]): Either[IllegalValueError[String], Double] = input.map(_.toDouble)
 
 def inverse(x: Double \ 0d): Double \ 0d = x.map(1 / _)
 
@@ -83,10 +83,10 @@ object Account {
   //Here, the Match[String] constraint isn't natively implemented in Iron and is only used as example.
   
   //Type aliases are not mandatory. They can be used for readability purpose.
-  type Username = String ==> (Match["^[a-zA-Z0-9]+"] DescribedAs "Username should be alphanumeroc")
-  type Email = String ==> (Match["^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$"] DescribedAs "Value must be an email")
+  type Username = String / (Match["^[a-zA-Z0-9]+"] DescribedAs "Username should be alphanumeroc")
+  type Email = String / (Match["^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$"] DescribedAs "Value must be an email")
   //At least one upper, one lower and one number
-  type Password = String ==> (Match["^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])[a-zA-Z0-9]+"] DescribedAs
+  type Password = String / (Match["^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])[a-zA-Z0-9]+"] DescribedAs
           "Password must contain at least an upper, a lower and a number")
   
   //Input values passed by the user
