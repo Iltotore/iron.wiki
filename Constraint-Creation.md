@@ -100,3 +100,47 @@ type Email = String / (Match["^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$"] DescribedA
 ```
 
 Note: you can only use string literals in DescribedAs message.
+
+# Advanced features
+## Algebraic constraints
+
+You can create constraints that belong to a special algebra to allow creation of complex constraint equations.
+
+To avoid conflict, algebraic constraints have a special algebra type, for example the trait `MathAlgebra`.
+
+### Entry point
+
+An algebraic entry point is a starting point of an algebraic equation.
+Its right value is always the input value of the equation (= the input of this `Constrained`).
+```scala
+def foo(x: Double / (-1d < ?? < 1d)): Unit = ???
+```
+In this example, `-1d < ??` is an entry point.
+
+You can create an algebraic entry point by making its dummy extending `AlgebraEntryPoint[T]`:
+```scala
+trait Less[V] extends AlgebraEntryPoint[MathAlgebra]
+```
+Example taken from the `numeric` module.
+
+### Middle part
+
+An algebra part is part of the algebraic equation containing an algebra type (to avoid conflict with other algebras)
+and a right value.
+
+Here is an example taken from the core of Iron:
+```scala
+trait Placehold[B, Alg, V] extends AlgebraPart[Alg, V]
+```
+
+### Binary operators
+
+An algebraic binary operator allows chaining with other binary operators of the same algebra.
+Iron provides a type alias to ease their creation:
+```scala
+type <[A, B] = BiOperator[A, B, MathAlgebra, Number, Less, Greater]
+```
+
+The parameters details are available on the Scaladoc.
+
+Further information about algebraic constraints usage [here](Constraint-Usage#algebra)

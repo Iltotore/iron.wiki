@@ -140,3 +140,24 @@ You can also configure this behaviour individually by extending the right trait:
 - Constraint.CompileTimeOnly: Throw a compile-time error if unable to evaluate.
 - Constraint.RuntimeOnly: Iron will not try to check this constraint at compile-time and directly fallback to runtime
   evaluation
+
+# Advanced usage
+## Algebra
+
+Iron provides a fluent way to express complex constraints by chaining constraints with the same algebra.
+
+The `numeric` module provides a mathematical algebra:
+```scala
+def cos(x: Double): Double / (-1d < ?? < 1d)
+```
+
+The `??` placeholder represents the value passed to the `Constrained`.
+
+You can also chain multiple constraints:
+```scala
+def foo(x: Double / (-1d < ?? < 1d <= 2d)): Unit = ???
+```
+
+Note: you cannot chain constraints before the placeholder.
+
+Check [this page](Constraint-Creation#algebraic-constraints) for more details about creation of such constraints.
