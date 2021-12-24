@@ -4,7 +4,8 @@ This wiki offers documentation about Iron.
 ## Summary
 - Wiki pages:
   - [Create a constraint](Constraint-Creation)
-  - [Usage](Constraint-Usage)
+  - [Constraint usage](Constraint-Usage)
+  - [Consequence](Consequence)
 - Other:
   - [Readme](https://github.com/Iltotore/iron)
   - [Full Scaladoc](https://iltotore.github.io/iron/scaladoc)
