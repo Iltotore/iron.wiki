@@ -20,7 +20,7 @@ You can attach a constraint to:
 using the type `Constrained[A, B]` or its alias `/[A, B]`:
 
 ```scala
-inline def log(x: Double / Greater[0d]): Refined[Double] = x.map(Math.log)
+inline def log(x: Double / Greater[0d]): Raw[Double] = x.map(Math.log)
 ```
 
 You can also use type aliases:
@@ -28,7 +28,7 @@ You can also use type aliases:
 ```scala
 type >[A, V] = A / Greater[V]
 
-inline def log(x: Double > 0d): Refined[Double] = x.map(Math.log)
+inline def log(x: Double > 0d): Raw[Double] = x.map(Math.log)
 ```
 
 More information on the [Constraint Creation Page](Constraint-Creation.md#Constraint-aliases)
@@ -115,6 +115,28 @@ Account.createAccount("Il_totore", "thisismymail@gmail.com", "SafePassword1")
 Account.createAccount("Il_totore", "thisismymail@gmail.com", "this_is_not_fine")
 ```
 
+### Imperative usage
+
+Since `1.2.0`, you can handle bad values in an imperative style using the `refined` capability:
+
+```scala
+def log(x: Double > 0d): Raw[Double] = refined {
+  Math.log(x)
+}
+```
+In the second line at `x`, an implicit conversion will be tried. If the value does not satisfy the requirements, the result returned by the `refined` capability will be a `Left` containing the refinement error.
+
+You can also "throw" explicitly a refinement error using the `reject` method:
+
+```scala
+def foo(x: Double / SomeConstraint): Raw[Double] = refined {
+  reject(x, "Something went wrong")
+}
+
+foo(1d) //Left(IllegalValueError(1d, "Something went wrong")
+```
+
+ 
 ### Field-based error
 
 You can use a field name instead of the input value for your errors. This is useful when working on a form or a REST API.
