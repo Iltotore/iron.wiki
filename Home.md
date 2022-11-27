@@ -1,6 +1,8 @@
 # Welcome to the Iron wiki
 This wiki offers documentation about Iron.
 
+⚠️ **This Wiki is about Iron v1.x, outdated. Please check [the website](https://iltotore.github.io/iron/docs/) instead.**
+
 ## Summary
 - Wiki pages:
   - [Create a constraint](Constraint-Creation)
